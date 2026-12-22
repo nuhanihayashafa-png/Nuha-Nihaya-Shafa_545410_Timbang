@@ -68,7 +68,8 @@ Koordinat: perkiraan lokasi pasar
 
 | Komponen | Gambar |
 |---|---|
-| Peta Leaflet dengan filter dan legenda | [isi] |
+| Peta Leaflet dengan filter dan legenda |<img width="377" height="812" alt="image" src="https://github.com/user-attachments/assets/8daf3842-3088-45a0-a153-1e559eeef6cf" />
+|
 | Peta Google Maps |<img width="376" height="855" alt="image" src="https://github.com/user-attachments/assets/1722c8cd-3a53-48a8-af12-63063395b9b3" />
 |
 | Daftar pasar dan ringkasan harga |<img width="382" height="822" alt="image" src="https://github.com/user-attachments/assets/aa4c83bb-4805-45a2-b536-3fb44b40bbee" /> <img width="375" height="826" alt="image" src="https://github.com/user-attachments/assets/a4310be3-8e41-42c5-bb5a-78bc4253e43d" /> <img width="378" height="823" alt="image" src="https://github.com/user-attachments/assets/b612a377-78ff-4987-a8e4-ddf149263299" />
@@ -81,7 +82,8 @@ Koordinat: perkiraan lokasi pasar
 | Form edit |<img width="367" height="816" alt="image" src="https://github.com/user-attachments/assets/8489de8e-b070-4768-a2cb-1beefd70dfd1" /> <img width="370" height="778" alt="image" src="https://github.com/user-attachments/assets/a875b443-1789-4e5d-a24d-71f8c9b8ebb4" />
 
 |
-| Data di Firebase | [isi] |
+| Data di Firebase |<img width="1496" height="832" alt="image" src="https://github.com/user-attachments/assets/84756396-2fee-420d-9770-6081e5c4e70e" />
+|
 
 ## Cara menjalankan
 
