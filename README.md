@@ -69,9 +69,10 @@ Koordinat: perkiraan lokasi pasar
 | Komponen | Gambar |
 |---|---|
 | Home | <img width="371" height="821" alt="image" src="https://github.com/user-attachments/assets/a50ea35c-c21e-4b49-9543-18200dc75701" />|
-| Peta Leaflet dengan filter dan legenda |<img width="377" height="812" alt="image" src="https://github.com/user-attachments/assets/8daf3842-3088-45a0-a153-1e559eeef6cf" />|
-| Peta Google Maps |<img width="376" height="855" alt="image" src="https://github.com/user-attachments/assets/1722c8cd-3a53-48a8-af12-63063395b9b3" />|
-| Daftar pasar dan ringkasan harga |<img width="382" height="822" alt="image" src="https://github.com/user-attachments/assets/aa4c83bb-4805-45a2-b536-3fb44b40bbee" /> <img width="375" height="826" alt="image" src="https://github.com/user-attachments/assets/a4310be3-8e41-42c5-bb5a-78bc4253e43d" /> <img width="378" height="823" alt="image" src="https://github.com/user-attachments/assets/b612a377-78ff-4987-a8e4-ddf149263299" />|
+| Peta Leaflet dengan filter dan legenda |<img width="375" height="815" alt="image" src="https://github.com/user-attachments/assets/9ce28dec-e342-47ac-a501-0aca2b160c2b" />|
+| Peta Google Maps |<img width="380" height="825" alt="image" src="https://github.com/user-attachments/assets/1d43af9f-22e4-48be-b414-7707ff7d20e6" />|
+| Daftar pasar dan ringkasan harga |<img width="375" height="816" alt="image" src="https://github.com/user-attachments/assets/bdeb2fd5-0c32-4a94-b513-abe78e2cfdab" />
+<img width="371" height="817" alt="image" src="https://github.com/user-attachments/assets/6312ce75-e053-4be0-8469-80f2d6e15827" /> <img width="375" height="816" alt="image" src="https://github.com/user-attachments/assets/2d374621-23d3-48a8-a4ee-05f23d161b2c" /> <img width="375" height="818" alt="image" src="https://github.com/user-attachments/assets/4d9ff9a9-974a-4acd-8981-cf2b0adcf62b" />|
 | Form input dengan tombol lokasi |<img width="370" height="817" alt="image" src="https://github.com/user-attachments/assets/2adee0cc-ce39-437a-85a6-5e0b6609cc8f" /> <img width="370" height="811" alt="image" src="https://github.com/user-attachments/assets/73ba65c5-25a5-4e49-b594-ffc2568b1956" />|
 | Form edit |<img width="367" height="816" alt="image" src="https://github.com/user-attachments/assets/8489de8e-b070-4768-a2cb-1beefd70dfd1" /> <img width="370" height="778" alt="image" src="https://github.com/user-attachments/assets/a875b443-1789-4e5d-a24d-71f8c9b8ebb4" />|
 | Data di Firebase |<img width="1496" height="832" alt="image" src="https://github.com/user-attachments/assets/84756396-2fee-420d-9770-6081e5c4e70e" />|
