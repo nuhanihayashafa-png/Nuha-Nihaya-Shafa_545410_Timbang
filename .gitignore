@@ -42,3 +42,5 @@ example
 /ios
 /android
 .claude/
+.claude/
+AGENTS.md
