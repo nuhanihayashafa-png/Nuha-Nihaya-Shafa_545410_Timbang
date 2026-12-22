@@ -68,6 +68,7 @@ Koordinat: perkiraan lokasi pasar
 
 | Komponen | Gambar |
 |---|---|
+| Home | <img width="371" height="821" alt="image" src="https://github.com/user-attachments/assets/a50ea35c-c21e-4b49-9543-18200dc75701" />|
 | Peta Leaflet dengan filter dan legenda |<img width="377" height="812" alt="image" src="https://github.com/user-attachments/assets/8daf3842-3088-45a0-a153-1e559eeef6cf" />|
 | Peta Google Maps |<img width="376" height="855" alt="image" src="https://github.com/user-attachments/assets/1722c8cd-3a53-48a8-af12-63063395b9b3" />|
 | Daftar pasar dan ringkasan harga |<img width="382" height="822" alt="image" src="https://github.com/user-attachments/assets/aa4c83bb-4805-45a2-b536-3fb44b40bbee" /> <img width="375" height="826" alt="image" src="https://github.com/user-attachments/assets/a4310be3-8e41-42c5-bb5a-78bc4253e43d" /> <img width="378" height="823" alt="image" src="https://github.com/user-attachments/assets/b612a377-78ff-4987-a8e4-ddf149263299" />|
