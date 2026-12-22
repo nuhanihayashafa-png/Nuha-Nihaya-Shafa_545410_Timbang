@@ -56,25 +56,31 @@ Struktur data (`pasar/{id}`):
 ```
 
 ## 4. Sumber data
+Data yang dipakai saat ini adalah data ilustrasi untuk menguji aplikasi, bukan hasil survei.
 
-Isi bagian ini sesuai data yang benar-benar dikumpulkan.
-
-- Metode: survei langsung ke pasar, koordinat diambil dengan GPS ponsel.
-- Tanggal survei: [isi]
-- Jumlah pasar: [isi]
-- Jenis barang: [isi, contoh: beras medium, cabai merah keriting, minyak goreng curah atau kemasan]
-- Pembanding (bila ada): [isi, contoh: data harga pangan resmi pada tanggal yang sama]
-- Keterbatasan: harga berubah tiap hari, sehingga data hanya berlaku pada tanggal pengambilan.
+Tanggal dibuat: 22 Desember 2026
+Jumlah pasar: 3 (Beringharjo, Kranggan, Giwangan), ditandai "(contoh)"
+Komoditas: beras (per kg), cabai merah (per kg), minyak goreng (per liter)
+Harga: angka contoh, tidak mewakili harga pasar sebenarnya
+Koordinat: perkiraan lokasi pasar
 
 ## 5. Tangkapan layar komponen penting
 
 | Komponen | Gambar |
 |---|---|
 | Peta Leaflet dengan filter dan legenda | [isi] |
-| Peta Google Maps | [isi] |
-| Daftar pasar dan ringkasan harga | [isi] |
-| Form input dengan tombol lokasi | [isi] |
-| Form edit | [isi] |
+| Peta Google Maps |<img width="376" height="855" alt="image" src="https://github.com/user-attachments/assets/1722c8cd-3a53-48a8-af12-63063395b9b3" />
+|
+| Daftar pasar dan ringkasan harga |<img width="382" height="822" alt="image" src="https://github.com/user-attachments/assets/aa4c83bb-4805-45a2-b536-3fb44b40bbee" /> <img width="375" height="826" alt="image" src="https://github.com/user-attachments/assets/a4310be3-8e41-42c5-bb5a-78bc4253e43d" /> <img width="378" height="823" alt="image" src="https://github.com/user-attachments/assets/b612a377-78ff-4987-a8e4-ddf149263299" />
+
+
+|
+| Form input dengan tombol lokasi |<img width="370" height="817" alt="image" src="https://github.com/user-attachments/assets/2adee0cc-ce39-437a-85a6-5e0b6609cc8f" /> <img width="370" height="811" alt="image" src="https://github.com/user-attachments/assets/73ba65c5-25a5-4e49-b594-ffc2568b1956" />
+
+|
+| Form edit |<img width="367" height="816" alt="image" src="https://github.com/user-attachments/assets/8489de8e-b070-4768-a2cb-1beefd70dfd1" /> <img width="370" height="778" alt="image" src="https://github.com/user-attachments/assets/a875b443-1789-4e5d-a24d-71f8c9b8ebb4" />
+
+|
 | Data di Firebase | [isi] |
 
 ## Cara menjalankan
@@ -83,5 +89,3 @@ Isi bagian ini sesuai data yang benar-benar dikumpulkan.
 npm install
 npx expo start
 ```
-
-Tidak ada paket baru dibanding proyek Acara 11 dan 12. Pastikan berkas `src/firebase.ts` berisi konfigurasi Firebase sendiri.
