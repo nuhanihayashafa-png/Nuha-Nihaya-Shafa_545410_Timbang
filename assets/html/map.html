@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <title>Timbang</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+    <style>
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, sans-serif;
+        }
+
+        #map {
+            width: 100vw;
+            height: 100vh;
+        }
+
+        #bar {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            z-index: 1000;
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .chip {
+            border: 0;
+            border-radius: 18px;
+            padding: 9px 16px;
+            background: #fff;
+            color: #17261d;
+            font-size: 14px;
+            font-weight: 600;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, .3);
+        }
+
+        .chip.on {
+            background: #1f5f3a;
+            color: #fff;
+        }
+
+        #ringkas {
+            position: absolute;
+            left: 10px;
+            right: 10px;
+            bottom: 10px;
+            z-index: 1000;
+            background: #fff;
+            border-radius: 8px;
+            padding: 10px 12px;
+            box-shadow: 0 1px 6px rgba(0, 0, 0, .35);
+            font-size: 13px;
+            color: #17261d;
+            line-height: 1.4;
+        }
+
+        .leg {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 6px;
+            font-size: 12px;
+            color: #33443a;
+        }
+
+        .dot {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 4px;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="map"></div>
+    <div id="bar"></div>
+    <div id="ringkas">Memuat data pasar...</div>
+
+    <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.6.8/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.6.8/firebase-database.js"></script>
+
+    <script>
+        // ===== Konfigurasi Firebase =====
+        const firebaseConfig = {
+            apiKey: "AIzaSyCWbrryDbpxcRnzv858ZSgZU5YGY26G0d0",
+            authDomain: "pgpbl2026-3a7f7.firebaseapp.com",
+            databaseURL: "https://pgpbl2026-3a7f7-default-rtdb.firebaseio.com",
+            projectId: "pgpbl2026-3a7f7",
+            storageBucket: "pgpbl2026-3a7f7.firebasestorage.app",
+            messagingSenderId: "46585877578",
+            appId: "1:46585877578:web:2971cac2ccccd707cdc2b3"
+        };
+        firebase.initializeApp(firebaseConfig);
+
+        // ===== Konstanta =====
+        const KOM = [
+            { key: 'beras', label: 'Beras', satuan: 'kg' },
+            { key: 'cabai', label: 'Cabai merah', satuan: 'kg' },
+            { key: 'minyak', label: 'Minyak goreng', satuan: 'liter' }
+        ];
+        const WARNA = { murah: '#2e7d32', sedang: '#e0a100', mahal: '#c62828', kosong: '#9e9e9e' };
+
+        // ===== Peta =====
+        const map = L.map('map').setView([-7.85, 110.4], 10);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        }).addTo(map);
+        const layer = L.layerGroup().addTo(map);
+
+        // ===== Fungsi bantu =====
+        let raw = {}, aktif = 'beras', pertama = true;
+
+        const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) =>
+            ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const rp = (n) => n == null ? '-' : 'Rp ' + String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        const ambil = (d, k) => { const v = Number(d.harga && d.harga[k]); return v > 0 ? v : null; };
+
+        function batas(v) {
+            if (v.length < 3) return null;
+            const s = [...v].sort((a, b) => a - b);
+            if (s[0] === s[s.length - 1]) return null;
+            return [s[Math.floor(s.length / 3)], s[Math.floor(2 * s.length / 3)]];
+        }
+        function kelas(v, b) {
+            if (v == null) return 'kosong';
+            if (!b) return 'sedang';
+            return v < b[0] ? 'murah' : v < b[1] ? 'sedang' : 'mahal';
+        }
+
+        function popup(d) {
+            const baris = KOM.map((k) => {
+                const tebal = k.key === aktif ? 'font-weight:700' : '';
+                return `<tr style="${tebal}"><td>${k.label}</td><td style="text-align:right;padding-left:12px">${rp(ambil(d, k.key))} / ${k.satuan}</td></tr>`;
+            }).join('');
+            return `<b>${esc(d.nama)}</b><br><span style="color:#555">${esc(d.kecamatan)}</span>` +
+                `<table style="margin-top:6px;font-size:13px">${baris}</table>` +
+                `<small style="color:#555">Data per ${esc(d.tanggalData)}</small>`;
+        }
+
+        function ringkas(nilai, b, rows) {
+            const info = KOM.find((k) => k.key === aktif);
+            let teks;
+            if (!nilai.length) {
+                teks = 'Belum ada harga ' + info.label.toLowerCase() + '.';
+            } else {
+                const min = Math.min(...nilai), max = Math.max(...nilai);
+                const rata = Math.round(nilai.reduce((a, c) => a + c, 0) / nilai.length);
+                const murah = rows.find((r) => ambil(r.d, aktif) === min);
+                teks = `<b>${info.label}</b>: rata-rata ${rp(rata)} per ${info.satuan} dari ${nilai.length} pasar. ` +
+                    `Termurah ${rp(min)} di ${esc(murah.d.nama)}. Selisih tertinggi dan terendah ${Math.round((max - min) / min * 100)}%.`;
+            }
+            const leg = b
+                ? [['murah', 'di bawah ' + rp(b[0])], ['sedang', rp(b[0]) + ' hingga di bawah ' + rp(b[1])], ['mahal', rp(b[1]) + ' ke atas']]
+                : [['sedang', 'data belum cukup dibagi tiga kelas']];
+            document.getElementById('ringkas').innerHTML = teks + '<div class="leg">' +
+                leg.map(([k, s]) => `<span><i class="dot" style="background:${WARNA[k]}"></i>${s}</span>`).join('') + '</div>';
+        }
+
+        // ===== Gambar ulang penanda =====
+        function render() {
+            layer.clearLayers();
+            const rows = Object.keys(raw).map((id) => {
+                const d = raw[id];
+                const c = String(d.coordinates || '').split(',').map(parseFloat);
+                return { id, d, c };
+            }).filter((r) => !isNaN(r.c[0]) && !isNaN(r.c[1]));
+
+            const nilai = rows.map((r) => ambil(r.d, aktif)).filter((v) => v !== null);
+            const b = batas(nilai);
+
+            rows.forEach((r) => {
+                const k = kelas(ambil(r.d, aktif), b);
+                L.circleMarker(r.c, { radius: 12, color: '#ffffff', weight: 2, fillColor: WARNA[k], fillOpacity: 0.95 })
+                    .addTo(layer).bindPopup(popup(r.d));
+            });
+
+            if (pertama && rows.length) {
+                map.fitBounds(rows.map((r) => r.c), { padding: [60, 60], maxZoom: 14 });
+                pertama = false;
+            }
+            ringkas(nilai, b, rows);
+        }
+
+        // ===== Tombol filter komoditas =====
+        const bar = document.getElementById('bar');
+        KOM.forEach((k) => {
+            const t = document.createElement('button');
+            t.className = 'chip' + (k.key === aktif ? ' on' : '');
+            t.textContent = k.label;
+            t.onclick = () => {
+                aktif = k.key;
+                [...bar.children].forEach((c) => c.classList.toggle('on', c === t));
+                render();
+            };
+            bar.appendChild(t);
+        });
+
+        // ===== Baca data Firebase =====
+        firebase.database().ref('/pasar').on('value', (snap) => {
+            raw = snap.val() || {};
+            render();
+        }, (err) => {
+            document.getElementById('ringkas').textContent = 'Data gagal dibaca: ' + err.message;
+        });
+    </script>
+</body>
+
+</html>
