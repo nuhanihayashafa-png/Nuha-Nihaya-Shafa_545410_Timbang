@@ -1,140 +1,101 @@
 import { FontAwesome6 } from '@react-native-vector-icons/fontawesome6';
-import { WARNA, rupiah, statistik } from '@/lib/pangan';
-import { usePasar } from '@/lib/use-pasar';
 import { router } from 'expo-router';
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
-const buka = (rute: string) => router.push(rute as never);
+import { rupiah } from '@/lib/pangan';
+import { usePasar } from '@/lib/use-pasar';
 
 const MENU = [
-  { ikon: 'map-location-dot', judul: 'Peta harga', isi: 'Lihat penanda berwarna menurut kelas harga', rute: '/mapwebview', warna: '#1f5f3a' },
-  { ikon: 'list', judul: 'Daftar pasar', isi: 'Bandingkan harga, urut termurah atau terdekat', rute: '/lokasi', warna: '#e0a100' },
-  { ikon: 'circle-plus', judul: 'Tambah data', isi: 'Catat harga hasil survei dengan GPS', rute: '/forminputlocation', warna: '#c62828' },
-];
+  { label: 'Peta harga', info: 'Sebaran harga menurut kelas', icon: 'map-location-dot', path: '/mapwebview' },
+  { label: 'Daftar pasar', info: 'Urut termurah atau terdekat', icon: 'list', path: '/lokasi' },
+  { label: 'Tambah data', info: 'Catat harga dan koordinat', icon: 'plus', path: '/forminputlocation' },
+] as const;
 
 export default function HomeScreen() {
-  const insets = useSafeAreaInsets();
-  const { data } = usePasar();
-
-  // Ringkasan beras dari data Firebase
+  const { data, loading } = usePasar();
   const beras = data.map((p) => p.harga.beras).filter((v): v is number => v != null);
-  const stat = statistik(beras);
+  const rata = beras.length
+    ? Math.round(beras.reduce((a, b) => a + b, 0) / beras.length)
+    : undefined;
+  const termurah = beras.length ? Math.min(...beras) : undefined;
+
+  const STATISTIK = [
+    { label: 'Pasar tercatat', nilai: loading ? '-' : String(data.length) },
+    { label: 'Rata-rata beras per kg', nilai: rupiah(rata) },
+    { label: 'Beras termurah per kg', nilai: rupiah(termurah) },
+  ];
 
   return (
-    <ScrollView style={s.container} contentContainerStyle={{ paddingBottom: 32 }}>
-      {/* ===== Hero ===== */}
-      <View style={[s.hero, { paddingTop: insets.top + 28 }]}>
-        <View style={[s.bulat, { right: -34, top: insets.top + 6, width: 150, height: 150, backgroundColor: WARNA.mahal }]} />
-        <View style={[s.bulat, { right: 62, top: insets.top + 78, width: 96, height: 96, backgroundColor: WARNA.sedang }]} />
-        <View style={[s.bulat, { right: 22, top: insets.top + 132, width: 58, height: 58, backgroundColor: '#4caf50' }]} />
-
-        <Text style={s.label}>PETA HARGA PASAR DIY</Text>
-        <Text style={s.judul}>Timbang</Text>
-        <Text style={s.sub}>Bandingkan harga beras, cabai merah, dan minyak goreng sebelum berangkat ke pasar.</Text>
-
-        <View style={s.legenda}>
-          {(['murah', 'sedang', 'mahal'] as const).map((k) => (
-            <View key={k} style={s.pil}>
-              <View style={[s.titik, { backgroundColor: WARNA[k] }]} />
-              <Text style={s.pilTeks}>{k[0].toUpperCase() + k.slice(1)}</Text>
-            </View>
-          ))}
+    <SafeAreaView style={styles.screen} edges={['top']}>
+      <ScrollView contentContainerStyle={styles.scroll}>
+        <View style={styles.header}>
+          <Text style={styles.title}>Timbang</Text>
+          <Text style={styles.subtitle}>Peta harga pangan pasar tradisional DIY</Text>
         </View>
-      </View>
 
-      {/* ===== Ringkasan data langsung ===== */}
-      <View style={s.ringkas}>
-        <Kolom nilai={String(data.length)} label="Pasar tercatat" />
-        <View style={s.garis} />
-        <Kolom nilai={stat ? rupiah(stat.rata) : '-'} label="Rata-rata beras per kg" />
-        <View style={s.garis} />
-        <Kolom nilai={stat ? rupiah(stat.min) : '-'} label="Beras termurah per kg" />
-      </View>
+        <View style={styles.body}>
+          <Text style={styles.heading}>Ringkasan</Text>
+          <View style={styles.box}>
+            {STATISTIK.map((s, i) => (
+              <View key={s.label} style={[styles.statRow, i > 0 && styles.line]}>
+                <Text style={styles.statLabel}>{s.label}</Text>
+                <Text style={styles.statValue}>{s.nilai}</Text>
+              </View>
+            ))}
+          </View>
 
-      {/* ===== Menu ===== */}
-      <View style={s.menu}>
-        {MENU.map((m) => (
-          <TouchableOpacity key={m.rute} style={s.baris} activeOpacity={0.7} onPress={() => buka(m.rute)}>
-            <View style={[s.ikon, { backgroundColor: m.warna }]}>
-              <FontAwesome6 name={m.ikon as any} size={20} iconStyle="solid" color="#ffffff" />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={s.menuJudul}>{m.judul}</Text>
-              <Text style={s.menuIsi}>{m.isi}</Text>
-            </View>
-            <FontAwesome6 name="chevron-right" size={14} iconStyle="solid" color="#9aa89f" />
-          </TouchableOpacity>
-        ))}
-      </View>
+          <Text style={styles.heading}>Menu</Text>
+          <View style={styles.box}>
+            {MENU.map((m, i) => (
+              <Pressable
+                key={m.path}
+                onPress={() => router.push(m.path)}
+                style={({ pressed }) => [styles.menuRow, i > 0 && styles.line, pressed && styles.pressed]}>
+                <View style={styles.icon}>
+                  <FontAwesome6 name={m.icon} size={18} iconStyle="solid" color="#fff" />
+                </View>
+                <View style={styles.menuText}>
+                  <Text style={styles.menuLabel}>{m.label}</Text>
+                  <Text style={styles.menuInfo}>{m.info}</Text>
+                </View>
+                <Text style={styles.arrow}>›</Text>
+              </Pressable>
+            ))}
+          </View>
 
-      {/* ===== Identitas ===== */}
-      <View style={s.identitas}>
-        <Text style={s.idNama}>Nuha Nihaya Shafa</Text>
-        <Text style={s.idDetail}>24/545410/SV/25677  |  PGPBL A</Text>
-        <Text style={s.idDetail}>Sekolah Vokasi Universitas Gadjah Mada</Text>
-      </View>
-    </ScrollView>
+          <View style={styles.author}>
+            <Text style={styles.name}>Nuha Nihaya Shafa</Text>
+            <Text style={styles.small}>24/545410/SV/25677 · PGPBL A</Text>
+            <Text style={styles.small}>Sekolah Vokasi Universitas Gadjah Mada</Text>
+          </View>
+        </View>
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
-function Kolom({ nilai, label }: { nilai: string; label: string }) {
-  return (
-    <View style={s.kolom}>
-      <Text style={s.kolomNilai} numberOfLines={1} adjustsFontSizeToFit>
-        {nilai}
-      </Text>
-      <Text style={s.kolomLabel}>{label}</Text>
-    </View>
-  );
-}
-
-const s = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f4f7f3' },
-
-  hero: {
-    backgroundColor: '#1f5f3a',
-    paddingHorizontal: 22,
-    paddingBottom: 64,
-    borderBottomLeftRadius: 36,
-    borderBottomRightRadius: 36,
-    overflow: 'hidden',
-  },
-  bulat: { position: 'absolute', borderRadius: 100, opacity: 0.92, borderWidth: 3, borderColor: 'rgba(255,255,255,0.18)' },
-  label: { color: '#bfe3c9', fontSize: 12, fontWeight: '700', letterSpacing: 2.2 },
-  judul: { color: '#ffffff', fontSize: 52, fontWeight: '800', letterSpacing: -1, marginTop: 6 },
-  sub: { color: '#e4f2e8', fontSize: 16, lineHeight: 23, marginTop: 8, maxWidth: 270 },
-  legenda: { flexDirection: 'row', gap: 8, marginTop: 20 },
-  pil: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.14)' },
-  titik: { width: 9, height: 9, borderRadius: 5, marginRight: 6 },
-  pilTeks: { color: '#ffffff', fontSize: 12, fontWeight: '600' },
-
-  ringkas: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#ffffff',
-    marginHorizontal: 18,
-    marginTop: -38,
-    paddingVertical: 18,
-    borderRadius: 16,
-    elevation: 6,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.15,
-    shadowRadius: 6,
-  },
-  kolom: { flex: 1, alignItems: 'center', paddingHorizontal: 8 },
-  kolomNilai: { fontSize: 19, fontWeight: '800', color: '#17261d' },
-  kolomLabel: { fontSize: 11, color: '#5a6b60', marginTop: 4, textAlign: 'center' },
-  garis: { width: 1, height: 36, backgroundColor: '#dfe6e1' },
-
-  menu: { marginHorizontal: 18, marginTop: 22, gap: 10 },
-  baris: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#ffffff', padding: 14, borderRadius: 14, gap: 14 },
-  ikon: { width: 46, height: 46, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
-  menuJudul: { fontSize: 16, fontWeight: '700', color: '#17261d' },
-  menuIsi: { fontSize: 12.5, color: '#5a6b60', marginTop: 2 },
-
-  identitas: { marginHorizontal: 18, marginTop: 26, paddingTop: 16, borderTopWidth: 1, borderTopColor: '#dfe6e1' },
-  idNama: { fontSize: 14, fontWeight: '700', color: '#17261d' },
-  idDetail: { fontSize: 12.5, color: '#5a6b60', marginTop: 2 },
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: '#1f5f3a' },
+  scroll: { flexGrow: 1, backgroundColor: '#f4f5f4' },
+  header: { backgroundColor: '#1f5f3a', paddingHorizontal: 20, paddingTop: 20, paddingBottom: 24 },
+  title: { fontSize: 28, fontWeight: '700', color: '#fff' },
+  subtitle: { fontSize: 14, color: '#dbe7df', marginTop: 4 },
+  body: { padding: 20, paddingBottom: 100 },
+  heading: { fontSize: 14, fontWeight: '700', color: '#333', marginBottom: 8 },
+  box: { backgroundColor: '#fff', borderWidth: 1, borderColor: '#d6d9d7', marginBottom: 24 },
+  line: { borderTopWidth: 1, borderTopColor: '#d6d9d7' },
+  statRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 14 },
+  statLabel: { fontSize: 14, color: '#555' },
+  statValue: { fontSize: 17, fontWeight: '700', color: '#111' },
+  menuRow: { flexDirection: 'row', alignItems: 'center', padding: 14 },
+  pressed: { backgroundColor: '#eef1ef' },
+  icon: { width: 40, height: 40, backgroundColor: '#1f5f3a', alignItems: 'center', justifyContent: 'center' },
+  menuText: { flex: 1, marginLeft: 14 },
+  menuLabel: { fontSize: 16, fontWeight: '600', color: '#111' },
+  menuInfo: { fontSize: 13, color: '#666', marginTop: 2 },
+  arrow: { fontSize: 22, color: '#888' },
+  author: { borderTopWidth: 1, borderTopColor: '#d6d9d7', paddingTop: 16 },
+  name: { fontSize: 14, fontWeight: '700', color: '#111' },
+  small: { fontSize: 13, color: '#666', marginTop: 2 },
 });

@@ -32,10 +32,9 @@ const styles = StyleSheet.create({
     height: 56,
     alignItems: 'center',
     justifyContent: 'center',
-    right: 20,
-    bottom: 90,
+    right: 12,
+    top: 60,
     backgroundColor: '#1f5f3a',
-    borderRadius: 30,
     elevation: 8,
   },
 });

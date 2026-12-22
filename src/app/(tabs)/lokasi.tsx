@@ -17,7 +17,7 @@ import { usePasar } from '@/lib/use-pasar';
 import { useRouter } from 'expo-router';
 import { ref, remove } from 'firebase/database';
 import { useState } from 'react';
-import { ActivityIndicator, Alert, FlatList, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Alert, FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { db } from '../../firebase';
 
 type Urutan = 'murah' | 'dekat';
@@ -83,13 +83,13 @@ export default function DataPasarScreen() {
   // --- Bagian atas daftar: filter, ringkasan, urutan ---
   const kepala = (
     <View>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.chips}>
+      <View style={s.chips}>
         {KOMODITAS.map((k) => (
           <TouchableOpacity key={k.key} onPress={() => setKom(k.key)} style={[s.chip, kom === k.key && s.chipOn]}>
             <Text style={[s.chipText, kom === k.key && s.chipTextOn]}>{k.label}</Text>
           </TouchableOpacity>
         ))}
-      </ScrollView>
+      </View>
 
       <View style={s.ringkas}>
         {stat ? (
@@ -163,20 +163,20 @@ export default function DataPasarScreen() {
 
 const s = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#f4f7f3', paddingTop: 22 },
-  chips: { paddingHorizontal: 15, paddingVertical: 10, gap: 8 },
-  chip: { paddingHorizontal: 16, paddingVertical: 9, borderRadius: 18, backgroundColor: '#ffffff', borderWidth: 1, borderColor: '#c9d4cc' },
-  chipOn: { backgroundColor: '#1f5f3a', borderColor: '#1f5f3a' },
+  chips: { flexDirection: 'row', marginHorizontal: 15, marginVertical: 10, backgroundColor: '#ffffff', borderWidth: 1, borderColor: '#1f5f3a' },
+  chip: { flex: 1, alignItems: 'center', paddingVertical: 11 },
+  chipOn: { backgroundColor: '#1f5f3a' },
   chipText: { color: '#17261d', fontWeight: '600' },
   chipTextOn: { color: '#ffffff' },
-  ringkas: { marginHorizontal: 15, padding: 14, borderRadius: 8, backgroundColor: '#ffffff', borderWidth: 1, borderColor: '#c9d4cc' },
+  ringkas: { marginHorizontal: 15, padding: 14, backgroundColor: '#ffffff', borderWidth: 1, borderColor: '#c9d4cc' },
   ringkasJudul: { fontSize: 17, fontWeight: '700', color: '#17261d', marginBottom: 4 },
   ringkasIsi: { fontSize: 14, color: '#33443a', marginTop: 2 },
   urutBaris: { flexDirection: 'row', gap: 8, marginHorizontal: 15, marginVertical: 12 },
-  urutTombol: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 6, borderWidth: 1, borderColor: '#1f5f3a' },
+  urutTombol: { paddingHorizontal: 14, paddingVertical: 8, borderWidth: 1, borderColor: '#1f5f3a' },
   urutOn: { backgroundColor: '#1f5f3a' },
   urutText: { color: '#1f5f3a', fontWeight: '600' },
   urutTextOn: { color: '#ffffff' },
-  kartu: { backgroundColor: '#ffffff', marginHorizontal: 15, marginVertical: 5, padding: 14, borderRadius: 8, borderLeftWidth: 8 },
+  kartu: { backgroundColor: '#ffffff', marginHorizontal: 15, marginVertical: 5, padding: 14, borderLeftWidth: 8 },
   nama: { fontSize: 18, fontWeight: '700', color: '#17261d' },
   sub: { fontSize: 13, color: '#4a5a50', marginTop: 2 },
   harga: { fontSize: 22, fontWeight: '700', color: '#17261d', marginTop: 8 },
